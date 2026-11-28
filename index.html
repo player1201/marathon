@@ -95,6 +95,19 @@
   .settings-title { font-size:13px; font-weight:750; margin-bottom:12px; }
   .notice { border:1px solid #4b3b29; background:#2a2217; color:#dfbd87; padding:10px 12px; border-radius:10px; font-size:11px; line-height:1.55; margin-top:14px; }
   .empty { border:1px dashed #343640; border-radius:13px; padding:24px; text-align:center; color:var(--muted); font-size:13px; }
+
+  /* Full-screen slot completion celebration */
+  .celebration-overlay { display:none; position:fixed; inset:0; z-index:1000; background:radial-gradient(circle at center,#30244f 0%,#100f18 65%,#07080b 100%); overflow:hidden; align-items:center; justify-content:center; text-align:center; }
+  .celebration-overlay.show { display:flex; animation:celebrateFade .35s ease-out both; }
+  .celebration-content { position:relative; z-index:2; padding:24px; animation:celebratePop .65s cubic-bezier(.2,.9,.3,1.2) both; }
+  .celebration-emoji { font-size:clamp(60px,15vw,110px); filter:drop-shadow(0 0 25px #b79cff66); }
+  .celebration-title { font-size:clamp(34px,8vw,72px); font-weight:950; letter-spacing:-.05em; margin:10px 0; background:linear-gradient(90deg,#fff,#c7b4ff,#70e1a1); color:transparent; background-clip:text; }
+  .celebration-sub { color:#e0d9f4; font-size:clamp(14px,3vw,20px); }
+  .celebration-close { margin-top:26px; border:1px solid #ffffff33; background:#ffffff12; color:#fff; border-radius:99px; padding:11px 22px; }
+  .celebration-particle { position:absolute; top:-12vh; width:10px; height:16px; opacity:.95; animation:confettiFall linear forwards; }
+  @keyframes confettiFall { to { transform:translate3d(var(--drift),115vh,0) rotate(900deg); opacity:.1; } }
+  @keyframes celebrateFade { from {opacity:0} to {opacity:1} }
+  @keyframes celebratePop { from {transform:scale(.75);opacity:0} to {transform:scale(1);opacity:1} }
   @media(max-width:680px) { .wrap { width:calc(100% - 22px); padding-top:16px; } header { align-items:flex-start; } .tagline { display:none; } .brand-name { font-size:16px; } .header-actions .btn { padding:9px 11px; } .hero { padding:23px 16px 20px; border-radius:18px; } .hero-main { padding:25px 3px 20px; } .stats { grid-template-columns:1fr 1fr; gap:9px; } .stat { padding:14px; } .stat-value { font-size:21px; } .slot-card { grid-template-columns:76px minmax(0,1fr); gap:11px; padding:12px; } .slot-duration { grid-column:2; text-align:left; } .next-panel { grid-template-columns:1fr; } .form-grid { grid-template-columns:1fr; } .field.full { grid-column:auto; } .modal-backdrop { padding:10px; } .modal { padding:17px; margin:10px auto; } .admin-row { align-items:flex-start; } }
 </style>
 </head>
@@ -131,6 +144,14 @@
 </div>
 
 
+<div class="celebration-overlay" id="celebrationOverlay" aria-live="polite">
+  <div class="celebration-content">
+    <div class="celebration-emoji">🎉</div>
+    <div class="celebration-title">SLOT COMPLETED!</div>
+    <div class="celebration-sub" id="celebrationMessage">Great work. Keep the momentum going!</div>
+    <button class="celebration-close" id="celebrationClose">Continue Marathon</button>
+  </div>
+</div>
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal" role="dialog" aria-modal="true">
     <div class="modal-head"><h2 id="modalTitle">Admin Panel</h2><button class="close" id="closeModal" aria-label="Close">×</button></div>
@@ -226,8 +247,33 @@
   function getPeople(s){ const raw=Array.isArray(s.participants)?s.participants:(s.person||'').split(','); return [...new Set(raw.map(n=>String(n).trim()).filter(Boolean))]; }
   function peopleLabel(s){ return getPeople(s).join(', ') || '—'; }
   function calcTotals(slots){ const all=slots.reduce((n,s)=>n+minutesBetween(s.start,s.end),0); const study=slots.filter(s=>s.type!=='break').reduce((n,s)=>n+minutesBetween(s.start,s.end),0); const names=[...new Set(slots.flatMap(getPeople))]; return {all,study,names}; }
+  let celebrationSeen = new Set();
+  let celebrationInitialized = false;
+  let celebrationTimeout = null;
+  function showCelebration(slot){
+    const overlay=$('celebrationOverlay'); if(!overlay)return;
+    $('celebrationMessage').textContent=`${slot.title||slot.subject||'Study slot'} completed — ${peopleLabel(slot)}. Take a moment to celebrate!`;
+    overlay.classList.add('show');
+    // Rebuild celebratory confetti each time.
+    overlay.querySelectorAll('.celebration-particle').forEach(p=>p.remove());
+    const colors=['#a78bfa','#70e1a1','#f2c66d','#ff6f7d','#8bd5ff','#ffffff'];
+    for(let i=0;i<90;i++){
+      const p=document.createElement('i'); p.className='celebration-particle';
+      p.style.left=(Math.random()*100)+'%'; p.style.background=colors[Math.floor(Math.random()*colors.length)];
+      p.style.animationDuration=(2.4+Math.random()*2.8)+'s'; p.style.animationDelay=(Math.random()*1.1)+'s';
+      p.style.setProperty('--drift',((Math.random()-.5)*260)+'px'); p.style.transform=`rotate(${Math.random()*360}deg)`;
+      overlay.appendChild(p);
+    }
+    clearTimeout(celebrationTimeout); celebrationTimeout=setTimeout(()=>overlay.classList.remove('show'),5000);
+  }
+  $('celebrationClose').onclick=()=>{clearTimeout(celebrationTimeout);$('celebrationOverlay').classList.remove('show');};
+  function checkCompletedSlots(slots,now){
+    const justFinished=slots.filter(s=>now>=dateObj(s.date||data.date,s.end)&&now-dateObj(s.date||data.date,s.end)<2200&&!celebrationSeen.has(s.id));
+    if(!celebrationInitialized){slots.filter(s=>now>=dateObj(s.date||data.date,s.end)).forEach(s=>celebrationSeen.add(s.id));celebrationInitialized=true;return;}
+    justFinished.forEach(s=>{celebrationSeen.add(s.id);showCelebration(s);});
+  }
   function render(){
-    const slots=getSlots(); const now=new Date(); const totals=calcTotals(slots);
+    const slots=getSlots(); const now=new Date(); const totals=calcTotals(slots); checkCompletedSlots(slots,now);
     const dates=[...new Set(slots.map(s=>s.date||data.date||localToday()))].sort(); const dateText=dates.length===1?new Date(dates[0]+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}):dates.length>1?`${dates.length} study days`:'Study schedule';
     $('dateLabel').textContent=dateText; $('scheduleDate').textContent=dateText;
     $('totalDuration').textContent=formatDuration(totals.all); $('studyDuration').textContent=formatDuration(totals.study); $('slotCount').textContent=slots.length;
