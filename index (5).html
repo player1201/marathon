@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#101114" />
+<title>MARATHON — Study Together</title>
+<style>
+  :root { --bg:#0b0c0f; --panel:#15171c; --panel2:#1c1e24; --line:#2b2d35; --text:#f4f5f7; --muted:#979ba6; --accent:#a78bfa; --accent2:#7c5cf3; --green:#70e1a1; --red:#ff6f7d; --yellow:#f2c66d; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--text); background:radial-gradient(ellipse at 75% -10%, #242033 0%, transparent 40%), var(--bg); font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; min-height:100vh; }
+  button,input,select { font:inherit; }
+  button { cursor:pointer; }
+  .wrap { width:min(1100px, calc(100% - 32px)); margin:0 auto; padding:28px 0 50px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:18px; padding-bottom:22px; border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .logo { width:40px; height:40px; display:grid; place-items:center; border-radius:13px; color:#120d1f; background:linear-gradient(135deg,#c7b4ff,#8b6cf3); font-weight:900; font-size:19px; }
+  .brand-name { font-weight:900; letter-spacing:.22em; font-size:19px; }
+  .tagline { font-size:11px; color:var(--muted); letter-spacing:.12em; margin-top:3px; }
+  .header-actions { display:flex; gap:9px; align-items:center; }
+  .btn { border:1px solid var(--line); background:var(--panel2); color:var(--text); border-radius:11px; padding:10px 14px; font-weight:650; font-size:13px; transition:.15s; }
+  .btn:hover { border-color:#6d5c9c; transform:translateY(-1px); }
+  .btn.primary { background:var(--accent2); border-color:var(--accent2); color:white; }
+  .btn.subtle { background:transparent; }
+  .btn.danger { color:#ff9ca6; border-color:#60353b; }
+  .status-line { margin:22px 0 14px; display:flex; align-items:center; gap:9px; color:var(--muted); font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#5a5d65; }
+  .dot.live { background:var(--red); box-shadow:0 0 0 4px #ff6f7d20; animation:pulse 1.7s infinite; }
+  @keyframes pulse { 50% { opacity:.55; } }
+  .hero { border:1px solid var(--line); background:linear-gradient(145deg,#1a1923,#14151a 65%); border-radius:24px; padding:34px 30px 27px; position:relative; overflow:hidden; }
+  .hero:after { content:""; position:absolute; width:380px; height:380px; border-radius:50%; background:#8a69f414; right:-140px; top:-190px; pointer-events:none; }
+  .hero-top { display:flex; justify-content:space-between; align-items:center; gap:14px; position:relative; z-index:1; }
+  .eyebrow { color:var(--muted); text-transform:uppercase; font-size:11px; letter-spacing:.16em; }
+  .live-badge { display:flex; align-items:center; gap:7px; font-size:11px; letter-spacing:.1em; color:#ff8f9b; border:1px solid #57313a; background:#28191e; border-radius:30px; padding:7px 10px; }
+  .hero-main { text-align:center; padding:30px 10px 24px; position:relative; z-index:1; }
+  .current-person { font-size:12px; font-weight:750; letter-spacing:.14em; text-transform:uppercase; color:#c9b9ff; min-height:18px; }
+  .current-subject { font-size:clamp(21px,4vw,34px); font-weight:800; margin:10px 0 5px; letter-spacing:-.03em; }
+  .slot-title { color:var(--muted); font-size:13px; }
+  .timer { font-variant-numeric:tabular-nums; letter-spacing:-.07em; font-weight:850; font-size:clamp(58px,12vw,118px); line-height:1.08; margin:24px 0 12px; }
+  .timer-caption { color:var(--muted); font-size:11px; letter-spacing:.17em; text-transform:uppercase; }
+  .timer-track { height:7px; background:#30313a; border-radius:20px; max-width:650px; margin:27px auto 0; overflow:hidden; }
+  .timer-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--accent2),#c4aaff); border-radius:20px; transition:width .5s linear; }
+  .hero-foot { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; position:relative; z-index:1; }
+  .hero-foot .btn { min-width:130px; }
+  .hero-note { text-align:center; color:var(--muted); font-size:12px; margin-top:15px; min-height:16px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:16px 0 26px; }
+  .stat { border:1px solid var(--line); border-radius:15px; background:var(--panel); padding:17px 18px; }
+  .stat-label { color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.12em; }
+  .stat-value { margin-top:8px; font-weight:800; font-size:24px; letter-spacing:-.03em; }
+  .stat-sub { color:var(--muted); font-size:11px; margin-top:3px; }
+  .section-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin:25px 0 13px; }
+  .section-title { font-size:17px; font-weight:800; }
+  .section-desc { color:var(--muted); font-size:12px; margin-top:4px; }
+  .schedule { display:flex; flex-direction:column; gap:9px; }
+  .slot-card { display:grid; grid-template-columns:92px minmax(0,1fr) auto; gap:15px; align-items:center; border:1px solid var(--line); border-radius:15px; background:var(--panel); padding:14px 16px; }
+  .slot-card.active { border-color:#6f58b6; background:linear-gradient(90deg,#241e35,#17181e 55%); }
+  .slot-card.done { opacity:.62; }
+  .slot-time { font-variant-numeric:tabular-nums; font-size:13px; font-weight:750; }
+  .slot-time small { display:block; color:var(--muted); font-weight:500; margin-top:4px; font-size:11px; }
+  .slot-info { min-width:0; }
+  .slot-info strong { display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .slot-info span { display:block; color:var(--muted); font-size:12px; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .slot-duration { color:var(--muted); font-size:12px; text-align:right; white-space:nowrap; }
+  .slot-badge { display:inline-block; font-size:9px; letter-spacing:.1em; border-radius:20px; padding:5px 7px; margin-top:6px; text-transform:uppercase; background:#2c2d35; color:#c1c3ca; }
+  .slot-badge.active { background:#3b2d5a; color:#d6c4ff; }
+  .slot-badge.done { background:#1e382b; color:#91eab5; }
+  .next-panel { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px; }
+  .next-card { background:var(--panel); border:1px solid var(--line); border-radius:15px; padding:16px; }
+  .next-card h3 { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.12em; margin:0 0 10px; }
+  .next-card p { margin:0; font-size:14px; font-weight:700; }
+  .next-card small { color:var(--muted); display:block; margin-top:5px; }
+  footer { text-align:center; color:#656872; font-size:11px; margin-top:32px; letter-spacing:.06em; }
+  /* Admin modal */
+  .modal-backdrop { display:none; position:fixed; inset:0; background:#050608c9; backdrop-filter:blur(7px); z-index:10; overflow:auto; padding:20px; }
+  .modal-backdrop.show { display:block; }
+  .modal { width:min(720px,100%); margin:30px auto; border:1px solid var(--line); border-radius:20px; background:#15161b; padding:22px; box-shadow:0 20px 80px #0008; }
+  .modal-head { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:18px; }
+  .modal-head h2 { margin:0; font-size:18px; }
+  .close { border:0; background:transparent; color:var(--muted); font-size:23px; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .field { display:flex; flex-direction:column; gap:7px; }
+  .field.full { grid-column:1/-1; }
+  .field label { font-size:11px; color:var(--muted); letter-spacing:.05em; }
+  .field input,.field select { width:100%; background:#0f1014; border:1px solid var(--line); border-radius:10px; color:var(--text); padding:11px 12px; outline:none; }
+  .field input:focus,.field select:focus { border-color:#8870c7; }
+  .form-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:15px; }
+  .admin-list { margin-top:22px; border-top:1px solid var(--line); padding-top:15px; }
+  .admin-row { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid #24262c; }
+  .admin-row-main { min-width:0; }
+  .admin-row-main b { font-size:13px; display:block; }
+  .admin-row-main small { color:var(--muted); display:block; margin-top:4px; font-size:11px; }
+  .row-actions { display:flex; gap:6px; flex-shrink:0; }
+  .mini-btn { background:#23242b; border:1px solid #353740; color:var(--text); border-radius:8px; padding:7px 9px; font-size:11px; }
+  .settings { border-top:1px solid var(--line); margin-top:20px; padding-top:18px; }
+  .settings-title { font-size:13px; font-weight:750; margin-bottom:12px; }
+  .notice { border:1px solid #4b3b29; background:#2a2217; color:#dfbd87; padding:10px 12px; border-radius:10px; font-size:11px; line-height:1.55; margin-top:14px; }
+  .empty { border:1px dashed #343640; border-radius:13px; padding:24px; text-align:center; color:var(--muted); font-size:13px; }
+  @media(max-width:680px) { .wrap { width:calc(100% - 22px); padding-top:16px; } header { align-items:flex-start; } .tagline { display:none; } .brand-name { font-size:16px; } .header-actions .btn { padding:9px 11px; } .hero { padding:23px 16px 20px; border-radius:18px; } .hero-main { padding:25px 3px 20px; } .stats { grid-template-columns:1fr 1fr; gap:9px; } .stat { padding:14px; } .stat-value { font-size:21px; } .slot-card { grid-template-columns:76px minmax(0,1fr); gap:11px; padding:12px; } .slot-duration { grid-column:2; text-align:left; } .next-panel { grid-template-columns:1fr; } .form-grid { grid-template-columns:1fr; } .field.full { grid-column:auto; } .modal-backdrop { padding:10px; } .modal { padding:17px; margin:10px auto; } .admin-row { align-items:flex-start; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">M</div><div><div class="brand-name">MARATHON</div><div class="tagline">STUDY TOGETHER. STAY CONSISTENT.</div></div></div>
+    <div class="header-actions"><button class="btn subtle" id="adminBtn">Admin Login</button></div>
+  </header>
+  <div class="status-line"><span class="dot" id="statusDot"></span><span id="statusText">Schedule ready</span></div>
+  <section class="hero">
+    <div class="hero-top"><span class="eyebrow" id="dateLabel">Study schedule</span><span class="live-badge" id="liveBadge"><span class="dot"></span> NOT STARTED</span></div>
+    <div class="hero-main">
+      <div class="current-person" id="currentPerson">—</div>
+      <div class="current-subject" id="currentSubject">Ready for your marathon?</div>
+      <div class="slot-title" id="currentTitle">Add study slots in Admin</div>
+      <div class="timer" id="timer">--:--:--</div>
+      <div class="timer-caption" id="timerCaption">time until next slot</div>
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+    </div>
+    <div class="hero-foot"><button class="btn primary" id="marathonToggle">Start Marathon</button><button class="btn" id="resetBtn">Reset Status</button></div>
+    <div class="hero-note" id="heroNote">Slots run according to their scheduled real-world times.</div>
+  </section>
+  <section class="stats">
+    <div class="stat"><div class="stat-label">Total Marathon</div><div class="stat-value" id="totalDuration">0m</div><div class="stat-sub" id="totalSpan">No slots yet</div></div>
+    <div class="stat"><div class="stat-label">Study Time</div><div class="stat-value" id="studyDuration">0m</div><div class="stat-sub">Break slots excluded</div></div>
+    <div class="stat"><div class="stat-label">Slots</div><div class="stat-value" id="slotCount">0</div><div class="stat-sub" id="completedCount">0 completed</div></div>
+    <div class="stat"><div class="stat-label">Participants</div><div class="stat-value" id="participantCount">0</div><div class="stat-sub">Unique names</div></div>
+  </section>
+  <div class="section-head"><div><div class="section-title">Today's Schedule</div><div class="section-desc">All slots displayed in local time</div></div><span class="eyebrow" id="scheduleDate"></span></div>
+  <div class="schedule" id="schedule"></div>
+  <div class="next-panel"><div class="next-card"><h3>Currently / Next</h3><p id="currentCardText">Nothing scheduled yet</p><small id="currentCardSub">Add slots from the admin panel</small></div><div class="next-card"><h3>Marathon Progress</h3><p id="progressText">0% complete</p><small id="progressSub">No slots added</small></div></div>
+  <footer>MARATHON · FOCUS WITH YOUR CREW</footer>
+</div>
+
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h2 id="modalTitle">Admin Panel</h2><button class="close" id="closeModal" aria-label="Close">×</button></div>
+    <div id="loginArea">
+      
+      <div class="field"><label>ADMIN PIN</label><input type="password" id="adminPassword" placeholder="Enter admin PIN" autocomplete="current-password" /></div>
+      <div class="form-actions"><button class="btn primary" id="loginSubmit">Log In</button></div>
+      <div class="notice">Enter the admin PIN to edit. Cloud sync is shared across devices after Firebase is configured. The PIN is client-side and is not secure authentication.</div>
+    </div>
+    <div id="adminArea" style="display:none">
+      <div class="form-actions"><button class="btn" id="logoutBtn">Log Out</button></div>
+      <div class="form-grid">
+        <div class="field full"><label>MARATHON DATE</label><input type="date" id="marathonDate" /></div>
+        <div class="field"><label>Slot Title</label><input type="text" id="slotTitle" placeholder="Deep Work Session" /></div>
+        <div class="field"><label>Type</label><select id="slotType"><option value="study">Study</option><option value="break">Break</option></select></div>
+        <div class="field"><label>Participants (comma-separated)</label><input type="text" id="slotPerson" placeholder="Prasanta, Rahul, Ananya" /></div>
+        <div class="field"><label>Subject</label><input type="text" id="slotSubject" placeholder="Operating Systems" /></div>
+        <div class="field"><label>Start time</label><input type="time" id="slotStart" /></div>
+        <div class="field"><label>End time</label><input type="time" id="slotEnd" /></div>
+        <div class="field full"><label>Calculated duration</label><input id="slotDurationPreview" readonly value="Set start and end times" /></div>
+      </div>
+      <div class="form-actions"><button class="btn primary" id="saveSlot">Add Slot</button><button class="btn" id="cancelEdit" style="display:none">Cancel Edit</button></div>
+      <div class="admin-list"><div class="section-title">Manage Slots</div><div id="adminSlotList"></div></div>
+      <div class="settings"><div class="settings-title">Cloud Schedule Settings</div><div class="form-actions"><button class="btn" id="exportBtn">Export Backup</button><button class="btn" id="importBtn">Import Backup</button><input type="file" id="importFile" accept="application/json" style="display:none" /><button class="btn danger" id="clearAllBtn">Clear Schedule</button></div><div class="notice" id="syncNotice">Firebase cloud sync: schedule changes are shared across devices. Configure Firebase in the setup guide.</div></div>
+    </div>
+  </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(() => {
+  // Firebase configuration (from the user's Firebase Web App).
+  // Replace DATABASE_URL_HERE with the exact Realtime Database URL shown in Firebase.
+  const firebaseConfig = {
+    apiKey: "AIzaSyDMTG6NZ0-q28HwNNFG5wrIfhZPn7UuWoA",
+    authDomain: "marathon-bae12.firebaseapp.com",
+    databaseURL: "DATABASE_URL_HERE",
+    projectId: "marathon-bae12",
+    storageBucket: "marathon-bae12.firebasestorage.app",
+    messagingSenderId: "45914499511",
+    appId: "1:45914499511:web:66f5ace6f1c55fb3fca032",
+    measurementId: "G-TEC2X1EV5M"
+  };
+  const cloudEnabled = !firebaseConfig.apiKey.includes("YOUR_") && !firebaseConfig.projectId.includes("YOUR_") && !firebaseConfig.databaseURL.includes("DATABASE_URL_HERE");
+  let firebaseApp=null, firebaseDb=null, cloudRef=null, cloudReady=false, cloudWriteLock=false;
+  if(cloudEnabled){
+    firebaseApp=firebase.initializeApp(firebaseConfig);
+    firebaseDb=firebase.database();
+    cloudRef=firebaseDb.ref("marathon/sharedState");
+  }
+  const STORAGE_KEY = 'marathon_static_v1';
+  const localToday = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  const DEFAULT = { date: localToday(), slots: [], pin:'1234', started:false };
+  let data = load();
+  let adminUnlocked = false;
+  let editingId = null;
+  const $ = (id) => document.getElementById(id);
+  function load(){ try { const raw=localStorage.getItem(STORAGE_KEY); if(!raw) return structuredClone(DEFAULT); return {...DEFAULT,...JSON.parse(raw)}; } catch { return structuredClone(DEFAULT); } }
+  let cloudSaveTimer=null;
+  let lastCloudUpdated=null;
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); render();
+    if(cloudRef && cloudReady && adminUnlocked && !cloudWriteLock){
+      clearTimeout(cloudSaveTimer); cloudSaveTimer=setTimeout(()=>{
+        cloudWriteLock=true; cloudRef.set({state:data,updatedAt:Date.now()}).catch(err=>console.error("Firebase save error",err)).finally(()=>{cloudWriteLock=false;});
+      },300);
+    }
+  }
+  async function initCloud(){
+    if(!cloudRef)return;
+    try{
+      await firebase.auth().signInAnonymously(); cloudReady=true;
+      cloudRef.on("value",snapshot=>{
+        const row=snapshot.val(); if(!row||!row.state)return;
+        const stamp=row.updatedAt||0; if(stamp===lastCloudUpdated)return;
+        lastCloudUpdated=stamp; cloudWriteLock=true; data={...DEFAULT,...row.state}; localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); render();
+        if(adminUnlocked){$('marathonDate').value=data.date;renderAdminList();}
+        cloudWriteLock=false;
+      },err=>console.warn("Firebase sync listener error",err));
+      // Publish the local schedule only if the cloud is currently empty.
+      const snapshot=await cloudRef.once("value"); if(!snapshot.exists() && adminUnlocked){await cloudRef.set({state:data,updatedAt:Date.now()});}
+    }catch(err){console.error("Firebase initialization failed",err); cloudReady=false;}
+  }
+  function escapeHtml(s){ return String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function minutesBetween(start,end){ const [sh,sm]=start.split(':').map(Number), [eh,em]=end.split(':').map(Number); let m=(eh*60+em)-(sh*60+sm); if(m<=0) m+=1440; return m; }
+  function formatDuration(m){ if(!Number.isFinite(m)||m<=0)return '0m'; const h=Math.floor(m/60), mm=m%60; return h?`${h}h${mm?` ${mm}m`:''}`:`${mm}m`; }
+  function timeLabel(t){ if(!t)return ''; const [h,m]=t.split(':').map(Number); const d=new Date(); d.setHours(h,m,0,0); return d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
+  function dateObj(date,time){ return new Date(`${date}T${time}:00`); }
+  function getSlots(){ return [...data.slots].sort((a,b)=>a.start.localeCompare(b.start)); }
+  function getPeople(s){ const raw=Array.isArray(s.participants)?s.participants:(s.person||'').split(','); return [...new Set(raw.map(n=>String(n).trim()).filter(Boolean))]; }
+  function peopleLabel(s){ return getPeople(s).join(', ') || '—'; }
+  function calcTotals(slots){ const all=slots.reduce((n,s)=>n+minutesBetween(s.start,s.end),0); const study=slots.filter(s=>s.type!=='break').reduce((n,s)=>n+minutesBetween(s.start,s.end),0); const names=[...new Set(slots.flatMap(getPeople))]; return {all,study,names}; }
+  function render(){
+    const slots=getSlots(); const now=new Date(); const totals=calcTotals(slots);
+    const dateText=data.date ? new Date(data.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}) : 'Study schedule';
+    $('dateLabel').textContent=dateText; $('scheduleDate').textContent=dateText;
+    $('totalDuration').textContent=formatDuration(totals.all); $('studyDuration').textContent=formatDuration(totals.study); $('slotCount').textContent=slots.length;
+    $('participantCount').textContent=totals.names.length;
+    const completed=slots.filter(s=>now>=dateObj(data.date,s.end)).length;
+    $('completedCount').textContent=`${completed} completed`;
+    const span=slots.length?`${timeLabel(slots[0].start)} – ${timeLabel(slots[slots.length-1].end)}`:'No slots yet'; $('totalSpan').textContent=span;
+    const current=slots.find(s=>now>=dateObj(data.date,s.start)&&now<dateObj(data.date,s.end));
+    const next=slots.find(s=>now<dateObj(data.date,s.start));
+    let timerTarget=null, caption='time until next slot', headline='Ready for your marathon?', person='—', title='Add study slots in Admin', subject='';
+    let progress=0, currentStatus='Schedule ready', badge='NOT STARTED', note='Slots run according to their scheduled real-world times.';
+    if(!data.started){ currentStatus='Marathon not started'; badge='NOT STARTED'; if(next){timerTarget=dateObj(data.date,next.start); caption='time until marathon begins'; headline='Up next'; person=peopleLabel(next); subject=next.type==='break'?'Break':next.subject; title=next.title||'Next slot';} else if(slots.length){headline='Schedule complete';caption='no upcoming slots';} }
+    else if(current){ timerTarget=dateObj(data.date,current.end); caption=current.type==='break'?'break time remaining':'time remaining in this slot'; headline=current.type==='break'?'BREAK TIME':current.subject||'Study session'; person=peopleLabel(current); title=current.title||''; subject=current.type==='break'?'Take a breather':current.subject; currentStatus=current.type==='break'?'On break':'Marathon in progress'; badge=current.type==='break'?'BREAK':'LIVE'; progress=Math.max(0,Math.min(100,(now-dateObj(data.date,current.start))/(dateObj(data.date,current.end)-dateObj(data.date,current.start))*100)); note=`${timeLabel(current.start)} – ${timeLabel(current.end)} · ${formatDuration(minutesBetween(current.start,current.end))}`;
+    } else if(next){ timerTarget=dateObj(data.date,next.start); caption='time until next slot'; headline='Next up'; person=peopleLabel(next); subject=next.type==='break'?'Break':next.subject; title=next.title||''; currentStatus='Waiting for next slot'; badge='UP NEXT'; note=`${timeLabel(next.start)} – ${timeLabel(next.end)} · ${formatDuration(minutesBetween(next.start,next.end))}`;
+    } else if(slots.length){ headline='Marathon finished'; caption='all scheduled slots completed'; currentStatus='Marathon completed'; badge='FINISHED'; progress=100; note='Well done for completing your study marathon.'; }
+    $('currentPerson').textContent=person; $('currentSubject').textContent=headline; $('currentTitle').textContent=title; $('timerCaption').textContent=caption; $('heroNote').textContent=note;
+    $('statusText').textContent=currentStatus; $('statusDot').className='dot'+(current&&data.started?' live':''); $('liveBadge').innerHTML=`<span class="dot${current&&data.started?' live':''}"></span> ${badge}`;
+    $('timerFill').style.width=`${progress}%`;
+    if(timerTarget){ const diff=Math.max(0,timerTarget-now); const totalSec=Math.floor(diff/1000); $('timer').textContent=`${String(Math.floor(totalSec/3600)).padStart(2,'0')}:${String(Math.floor((totalSec%3600)/60)).padStart(2,'0')}:${String(totalSec%60).padStart(2,'0')}`; }
+    else $('timer').textContent='00:00:00';
+    $('marathonToggle').textContent=data.started?'End Marathon':'Start Marathon'; $('marathonToggle').className='btn primary';
+    $('schedule').innerHTML=slots.length?slots.map((s,i)=>{ const isNow=current?.id===s.id, isDone=now>=dateObj(data.date,s.end); const dur=minutesBetween(s.start,s.end); const badgeTxt=isNow?'NOW':isDone?'DONE':s.type==='break'?'BREAK':'UPCOMING'; return `<div class="slot-card ${isNow?'active':''} ${isDone?'done':''}"><div class="slot-time">${timeLabel(s.start)}<small>${timeLabel(s.end)}</small></div><div class="slot-info"><strong>${escapeHtml(s.title||s.subject||'Untitled slot')}</strong><span>${escapeHtml(peopleLabel(s))} · ${escapeHtml(s.type==='break'?'Break':s.subject||'No subject')}</span><span class="slot-badge ${isNow?'active':isDone?'done':''}">${badgeTxt}</span></div><div class="slot-duration">${formatDuration(dur)}</div></div>`; }).join(''):`<div class="empty">No study slots yet. Log in to Admin and add your first slot.</div>`;
+    const cardSlot=current||next; $('currentCardText').textContent=cardSlot?`${peopleLabel(cardSlot)} · ${cardSlot.type==='break'?'Break':cardSlot.subject||'Study'}`:'Nothing scheduled yet'; $('currentCardSub').textContent=cardSlot?`${timeLabel(cardSlot.start)} – ${timeLabel(cardSlot.end)} · ${cardSlot.title||cardSlot.subject||'Slot'}`:'Add slots from the admin panel';
+    const pct=slots.length?Math.round(completed/slots.length*100):0; $('progressText').textContent=`${pct}% complete`; $('progressSub').textContent=`${completed} of ${slots.length} slots finished${current?` · ${current.type==='break'?'Break':current.subject} in progress`:''}`;
+    if(adminUnlocked) renderAdminList();
+  }
+  function openModal(){ $('modalBackdrop').classList.add('show'); if(adminUnlocked){$('loginArea').style.display='none';$('adminArea').style.display='block';$('modalTitle').textContent='Admin Panel';}else{$('loginArea').style.display='block';$('adminArea').style.display='none';$('modalTitle').textContent='Admin Login';} }
+  function closeModal(){ $('modalBackdrop').classList.remove('show'); }
+  function resetForm(){ editingId=null; $('slotTitle').value=''; $('slotType').value='study'; $('slotPerson').value=''; $('slotSubject').value=''; $('slotStart').value=''; $('slotEnd').value=''; $('slotDurationPreview').value='Set start and end times'; $('saveSlot').textContent='Add Slot'; $('cancelEdit').style.display='none'; }
+  function previewDuration(){const a=$('slotStart').value,b=$('slotEnd').value; $('slotDurationPreview').value=a&&b?formatDuration(minutesBetween(a,b)):'Set start and end times';}
+  function renderAdminList(){const slots=getSlots(); $('adminSlotList').innerHTML=slots.length?slots.map((s,i)=>`<div class="admin-row"><div class="admin-row-main"><b>${escapeHtml(s.title||s.subject||'Untitled')} · ${escapeHtml(peopleLabel(s))}</b><small>${timeLabel(s.start)}–${timeLabel(s.end)} · ${formatDuration(minutesBetween(s.start,s.end))} · ${s.type==='break'?'Break':escapeHtml(s.subject||'No subject')}</small></div><div class="row-actions"><button class="mini-btn" data-edit="${s.id}">Edit</button><button class="mini-btn" data-up="${s.id}" title="Move earlier">↑</button><button class="mini-btn" data-down="${s.id}" title="Move later">↓</button><button class="mini-btn" data-delete="${s.id}">Delete</button></div></div>`).join(''):`<div class="empty">Your slot list is empty.</div>`; }
+  function editSlot(id){ const s=data.slots.find(x=>x.id===id); if(!s)return; editingId=id; $('slotTitle').value=s.title||''; $('slotType').value=s.type||'study'; $('slotPerson').value=peopleLabel(s)==='—'?'':peopleLabel(s);  $('slotSubject').value=s.subject||''; $('slotStart').value=s.start; $('slotEnd').value=s.end; previewDuration(); $('saveSlot').textContent='Save Changes'; $('cancelEdit').style.display='inline-flex'; $('slotTitle').focus(); }
+  function moveSlot(id,dir){const arr=getSlots();const i=arr.findIndex(x=>x.id===id); const j=i+dir; if(i<0||j<0||j>=arr.length)return; [arr[i],arr[j]]=[arr[j],arr[i]]; data.slots=arr; save();}
+  $('adminBtn').onclick=openModal; $('closeModal').onclick=closeModal; $('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal();});
+  $('loginSubmit').onclick=async()=>{const pin=$('adminPassword').value;if(pin!==String(data.pin||'1234')){alert('Incorrect admin PIN.');return;}adminUnlocked=true;$('adminPassword').value='';$('logoutBtn').style.display='inline-flex';openModal();$('marathonDate').value=data.date;renderAdminList();if(cloudRef&&cloudReady){const snap=await cloudRef.once('value');if(!snap.exists())await cloudRef.set({state:data,updatedAt:Date.now()});}}; $('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginSubmit').click();}); $('logoutBtn').onclick=()=>{adminUnlocked=false;openModal();};
+  $('marathonDate').onchange=()=>{if($('marathonDate').value){data.date=$('marathonDate').value;save();}};
+  $('slotStart').addEventListener('input',previewDuration); $('slotEnd').addEventListener('input',previewDuration);
+  $('slotType').onchange=()=>{if($('slotType').value==='break')$('slotSubject').value='Break';};
+  $('saveSlot').onclick=()=>{const start=$('slotStart').value,end=$('slotEnd').value;if(!start||!end){alert('Please set both start and end times.');return;} const slot={id:editingId||crypto.randomUUID(),title:$('slotTitle').value.trim(),type:$('slotType').value,person:$('slotPerson').value.split(',').map(n=>n.trim()).filter(Boolean).join(', '),participants:[...new Set($('slotPerson').value.split(',').map(n=>n.trim()).filter(Boolean))],subject:$('slotSubject').value.trim(),start,end}; if(editingId){data.slots=data.slots.map(s=>s.id===editingId?slot:s);}else data.slots.push(slot); save();resetForm();};
+  $('cancelEdit').onclick=resetForm;
+  $('adminSlotList').onclick=e=>{const t=e.target;if(t.dataset.edit)editSlot(t.dataset.edit); if(t.dataset.delete){if(confirm('Delete this slot?')){data.slots=data.slots.filter(s=>s.id!==t.dataset.delete);save();if(editingId===t.dataset.delete)resetForm();}} if(t.dataset.up)moveSlot(t.dataset.up,-1);if(t.dataset.down)moveSlot(t.dataset.down,1);};
+  $('marathonToggle').onclick=()=>{data.started=!data.started;save();};
+  $('resetBtn').onclick=()=>{if(confirm('Reset the marathon status? Schedule will stay, but marathon will be marked not started.')){data.started=false;save();}};
+  $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='marathon-backup.json';a.click();URL.revokeObjectURL(url);};
+  $('importBtn').onclick=()=>$('importFile').click(); $('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(!imported||!Array.isArray(imported.slots)||!imported.date)throw new Error('Invalid file');data={...DEFAULT,...imported};save();$('marathonDate').value=data.date;alert('Backup imported successfully.');}catch(err){alert('Could not import that file.');}e.target.value='';};
+  $('clearAllBtn').onclick=()=>{if(confirm('Delete all schedule slots? This cannot be undone unless you exported a backup.')){data.slots=[];data.started=false;save();resetForm();}};
+  window.addEventListener('storage',e=>{if(e.key===STORAGE_KEY){data=load();render();}});
+  render(); setInterval(render,1000); if(cloudRef)initCloud();
+})();
+</script>
+</body>
+</html>
